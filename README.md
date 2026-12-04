@@ -1,1 +1,50 @@
-# grow-tagebuch
+# Grow-Tagebuch 2.0
+
+**Das Foto-Tagebuch für Pflanzen, in Schwarz-Gold.**
+
+Fotos rein, Rahmen drum, Datum, Phase und Werte dazu. Fertig ist der Eintrag, den man direkt posten kann.
+
+> **Alles auf eigene Gefahr.** Haftung gleich null, Humor inklusive. Macht vorher eine Sicherung eurer Daten, dann kann nicht viel schiefgehen.
+>
+> **Tester gesucht.** Läuft bei mir, ob bei euch, finden wir gemeinsam raus. Besonders am iPhone fehlt noch ein Test.
+
+## Download
+
+Alle Versionen liegen unter [**Releases**](../../releases). Dort gibt es zu jeder Version die Dateien und eine Anleitung als PDF.
+
+| Wo | Was | Hinweis |
+|---|---|---|
+| Home Assistant | Add-on als ZIP | |
+| Windows | portable `.exe`, nichts zu installieren | |
+| Android | APK | am PC geprüft, am Handy noch nicht |
+| Browser (iPhone, Mac, alle anderen) | [Web-App](https://gruenzeug-atelier.github.io/grow-tagebuch/), ohne Home Assistant und ohne App Store | am iPhone noch ungetestet |
+
+**Windows:** Beim ersten Start meckert Windows. Dann auf "Weitere Informationen" und "Trotzdem ausführen" klicken.
+
+## Was es kann
+
+- **5 Rahmen:** Schwarz-Gold, Blau mit Goldlinie, Schlicht, Passepartout, Galerie dunkel
+- **Rahmenfarbe:** Dunkelblau, Schwarz, Anthrazit, Hellgrau, Creme, Weiß oder eine eigene Farbe
+- **Rahmenbreite:** schmal, mittel oder breit
+- **Format:** Original, 16:9 oder 9:16. Fotos werden nie beschnitten.
+- **Leiste** mit Datum, Phase und Werten: unten, oben, links oder rechts
+- **Logo:** Logo 1, Logo 2 oder aus, mit wählbarer Ecke (mitgeliefert wird kein Logo, ihr setzt eure eigenen ein)
+- **Wasserzeichen:** Logo oder Text, dezent, mittig oder schräg
+- **Bildgröße:** 1280, 1920 oder 3840 px
+- **Collagen** aus 2 bis 8 Fotos
+- **Steckbrief** pro Durchgang, dazu **Vorher/Nachher** und **Zeitraffer**
+- **Temperatur und Luftfeuchte** aus Home Assistant, wenn ihr wollt (nur in der Home-Assistant-Version)
+- Deutsch und Englisch
+
+## Die Browser-Version
+
+1. Die [Adresse](https://gruenzeug-atelier.github.io/grow-tagebuch/) im Browser öffnen (iPhone: Safari).
+2. Auf **Teilen** tippen, dann **Zum Home-Bildschirm**.
+
+Danach liegt ein Symbol auf dem Handy und die App startet wie jede andere, auch ohne Netz. Fotos kommen aus Kamera oder Galerie, fertige Bilder gehen über "Teilen" oder als Download.
+
+**Wichtig:** Die Daten bleiben nur auf dem Gerät, nichts liegt auf einem Server. Dafür gibt es im Programm **Sicherung speichern** und **Sicherung einlesen**. Bitte ab und zu eine Sicherung machen, denn iOS kann den Browser-Speicher löschen, wenn man die App lange nicht öffnet.
+
+## Fehler und Wünsche
+
+Gern als [Issue](../../issues) melden. Dazu bitte schreiben, welche Version und welches Gerät.
