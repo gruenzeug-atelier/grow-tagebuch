@@ -1,0 +1,9 @@
+Grow-Tagebuch als Browser-App (PWA)
+
+Hochladen: Den ganzen Inhalt dieses Ordners auf einen Webspace mit HTTPS legen
+(zum Beispiel GitHub Pages oder der eigene Server). index.html muss im Hauptordner liegen.
+
+Installieren auf dem iPhone: Adresse im Safari öffnen, Teilen-Symbol, "Zum Home-Bildschirm".
+Installieren auf Android: Adresse im Chrome öffnen, Menü, "Zum Startbildschirm hinzufügen".
+
+Die Daten bleiben nur auf dem Gerät. Unter Einstellungen gibt es "Sicherung speichern" und "Sicherung einlesen".

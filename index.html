@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de" data-stil="dunkel" data-schrift="normal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Grow-Tagebuch</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#050505">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Grow-Tagebuch">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="android.css">
+</head>
+<body>
+  <header class="leiste">
+    <a class="marke" href="#/">Grow-Tagebuch</a>
+    <nav>
+      <a class="knopf haupt" href="#/neu">+ Neu</a>
+      <a class="knopf" href="#/durchgaenge">Durchgänge</a>
+      <a class="knopf" href="#/gestaltung">Gestaltung</a>
+      <a class="knopf" href="#/einstellungen">Einstellungen</a>
+    </nav>
+  </header>
+  <main id="inhalt"></main>
+  <div id="meldung" class="meldung" hidden></div>
+
+  <script src="texte.js"></script>
+  <script src="layouts.js"></script>
+  <script src="render.js"></script>
+  <script src="gestaltung.js"></script>
+  <script src="growapi-web.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

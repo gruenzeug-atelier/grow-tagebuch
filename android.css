@@ -1,0 +1,60 @@
+/* Ergänzung für Android im Hochformat (kein Grün) */
+body {
+  padding-bottom: env(safe-area-inset-bottom, 16px);
+}
+
+.leiste {
+  padding-top: calc(var(--a2) + env(safe-area-inset-top, 0px));
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--a1);
+}
+
+.leiste nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--a1);
+}
+
+.leiste nav .knopf {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 var(--a2);
+  font-size: var(--gr-1);
+}
+
+main {
+  padding: var(--a2);
+}
+
+.knopf {
+  min-height: 3.1rem;
+}
+
+.raster,
+.fotoliste,
+.ansicht,
+.editor,
+.gestaltung-raster,
+.extras-raster,
+.wahl-reihe {
+  grid-template-columns: 1fr;
+}
+
+.aktionen .knopf,
+.fussleiste .knopf {
+  width: 100%;
+}
+
+.vorschau,
+.gestaltung-seite {
+  position: static;
+}
+
+.dialog-grund {
+  padding: var(--a1);
+}
+
+.dialog {
+  max-height: calc(100vh - 16px);
+}
