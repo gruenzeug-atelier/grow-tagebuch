@@ -16,7 +16,7 @@ Alle Versionen liegen unter [**Releases**](../../releases). Dort gibt es zu jede
 |---|---|---|
 | Home Assistant | Add-on als ZIP | |
 | Windows | portable `.exe`, nichts zu installieren | |
-| Android | APK | am PC geprüft, am Handy noch nicht |
+| Android | APK | am PC und am Handy geprüft |
 | Browser (iPhone, Mac, alle anderen) | [Web-App](https://gruenzeug-atelier.github.io/grow-tagebuch/), ohne Home Assistant und ohne App Store | am iPhone noch ungetestet |
 
 **Windows:** Beim ersten Start meckert Windows. Dann auf "Weitere Informationen" und "Trotzdem ausführen" klicken.
