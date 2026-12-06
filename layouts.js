@@ -24,7 +24,7 @@ const ANORDNUNG_NAME = {
 
 /* ---------- Collage ----------
    2 bis 8 Fotos. "Automatisch" (Standard) probiert alle Aufteilungen aus COLLAGE_ANORDNUNGEN für die Fotoanzahl und nimmt
-   die mit der kleinsten Lücke. Zur Wahl stehen außerdem je Fotoanzahl zwei feste Anordnungen (COLLAGE_WAHL).
+   die mit der kleinsten Lücke. Zur Wahl stehen außerdem alle festen Anordnungen der Fotoanzahl (COLLAGE_WAHL).
    Gewichte im Baum (Zahl > 1, g) gelten nur für das Symbol; die echte Größe jedes Feldes ergibt sich aus den Fotos.
    Reihenfolge der Plätze = Reihenfolge der Felder im Baum. IDs müssen zu ANORDNUNGEN in app.py passen. */
 const COLLAGE_MIN = 2, COLLAGE_MAX = 8;
@@ -49,11 +49,8 @@ const COLLAGE_ANORDNUNGEN = {
     ["3+2+3", "3 + 2 + 3", { r: [{ c: [1, 1, 1] }, { c: [1, 1] }, { c: [1, 1, 1] }] }],
     ["1g7L", "1 groß + 7", { r: [{ g: 3, c: [3, { r: [1, 1, 1] }] }, { c: [1, 1, 1, 1] }] }]],
 };
-/* Zur Wahl neben "Automatisch": je Fotoanzahl zwei feste Anordnungen */
-const COLLAGE_WAHL = {
-  2: ["2n", "2u"], 3: ["1g2l", "1g2o"], 4: ["2+2", "1g3l"], 5: ["2+3", "1g4o"],
-  6: ["3+3", "2+2+2"], 7: ["3+4", "1g6L"], 8: ["4+4", "2+2+2+2"],
-};
+/* Zur Wahl neben "Automatisch": alle Anordnungen der Fotoanzahl (Reihenfolge wie in COLLAGE_ANORDNUNGEN) */
+const COLLAGE_WAHL = Object.fromEntries(Object.entries(COLLAGE_ANORDNUNGEN).map(([n, liste]) => [n, liste.map((a) => a[0])]));
 /* Kürzel der ersten Collage-Fassung (gleiche Raster) -> Anordnung */
 const COLLAGE_ALT = { "2x1": "2n", "1x2": "2u", "2x2": "2+2", "4x1": "4n", "1x4": "4u", "3x2": "3+3", "2x3": "2+2+2", "4x2": "4+4", "2x4": "2+2+2+2" };
 /* Zielform der Fotofläche (Breite/Höhe, innerhalb des Rahmens; die Leiste kommt unten dazu).
