@@ -32,7 +32,8 @@ Alle Versionen liegen unter [**Releases**](../../releases). Dort gibt es zu jede
 - **Wasserzeichen:** Logo oder Text, dezent, mittig oder schräg
 - **Bildgröße:** 1280, 1920 oder 3840 px
 - **Collagen** aus 2 bis 8 Fotos
-- **Steckbrief** pro Durchgang, dazu **Vorher/Nachher** und **Zeitraffer**
+- **Steckbrief** pro Durchgang
+- **Vorher/Nachher** und **Zeitraffer** (nur in der Home-Assistant-Version)
 - **Temperatur und Luftfeuchte** aus Home Assistant, wenn ihr wollt (nur in der Home-Assistant-Version)
 - Deutsch und Englisch
 
