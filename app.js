@@ -62,16 +62,13 @@ function jetztIso() {
     p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
 }
 
-function pngNameFuer(e) {
-  return bildDateiname(e).replace(/\.jpg$/i, ".png");
-}
 
-function canvasZuPngBytes(canvas) {
+function canvasZuJpgBytes(canvas) {
   return new Promise((ok, fehler) => {
     canvas.toBlob(async (blob) => {
-      if (!blob) return fehler(new Error("PNG konnte nicht erzeugt werden."));
+      if (!blob) return fehler(new Error("Bild konnte nicht erzeugt werden."));
       ok(new Uint8Array(await blob.arrayBuffer()));
-    }, "image/png");
+    }, "image/jpeg", 0.92);
   });
 }
 
@@ -160,16 +157,17 @@ async function uebersichtSeite() {
           onclick: () => { filterArt = k; uebersichtSeite(); }
         })
       )
-    )
+    ),
+    extrasKnoepfe(filterDurchgang)
   );
 
   if (!gefiltert.length) {
-    inhalt.replaceChildren(kopf, el("div", { class: "leer", text: "Noch keine Einträge vorhanden." }));
+    inhalt.replaceChildren(...sicherungHinweis(), kopf, el("div", { class: "leer", text: "Noch keine Einträge vorhanden." }));
     return;
   }
 
   const raster = el("div", { class: "raster" });
-  inhalt.replaceChildren(kopf, raster);
+  inhalt.replaceChildren(...sicherungHinweis(), kopf, raster);
 
   for (const e of gefiltert) {
     const img = el("img", { alt: "" });
@@ -193,7 +191,7 @@ async function uebersichtSeite() {
   }
 }
 
-/* ---------- Einzelansicht + PNG-Export ---------- */
+/* ---------- Einzelansicht + Bild speichern ---------- */
 async function ansichtSeite(id) {
   const e = DB.eintraege.find((x) => x.id === id);
   if (!e) {
@@ -220,7 +218,7 @@ async function ansichtSeite(id) {
   const exportKnopf = el("button", {
     type: "button",
     class: "knopf haupt",
-    text: "PNG teilen / speichern",
+    text: "Bild herunterladen",
     onclick: async () => {
       exportKnopf.disabled = true;
       try {
@@ -228,10 +226,10 @@ async function ansichtSeite(id) {
         const phasen = phasenVon(e);
         const c = el("canvas");
         eintragMitRahmenZeichnen(c, kopie, bilder, phasen, groesseSkala(kopie, bilder, phasen, ausgabe.groesse));
-        const bytes = await canvasZuPngBytes(c);
+        const bytes = await canvasZuJpgBytes(c);
         c.width = c.height = 1;
-        const res = await window.growApi.pngSpeichern(pngNameFuer(e), bytes);
-        if (!res.abgebrochen) meldung("PNG bereitgestellt.");
+        const res = await window.growApi.bildSpeichern(bildDateiname(e), bytes);
+        if (!res.abgebrochen) meldung(ortText(res, bildDateiname(e)));
       } catch (err) {
         meldung("Export fehlgeschlagen: " + err.message, true);
       } finally {
@@ -268,6 +266,13 @@ async function ansichtSeite(id) {
   );
 
   inhalt.replaceChildren(el("div", { class: "ansicht" }, canvas, aktionen));
+  canvas.addEventListener("click", () => vollbildZeigen(() => {
+    const kopie = { ...e, ausgabe: { format: ausgabe.format, leiste: ausgabe.leiste, logo_nr: ausgabe.logo_nr } };
+    const phasen = phasenVon(e);
+    const c = el("canvas");
+    eintragMitRahmenZeichnen(c, kopie, bilder, phasen, groesseSkala(kopie, bilder, phasen, ausgabe.groesse));
+    return c;
+  }));
   zeichnen();
 }
 
@@ -525,6 +530,7 @@ async function editorSeite(editId) {
                 zustand.id = DB.naechsteId++;
                 DB.eintraege.push(zustand);
               }
+              zustand.geaendert = jetztIso();
               await dbSpeichern();
               meldung("Gespeichert.");
               location.hash = "#/eintrag/" + zustand.id;
@@ -701,15 +707,15 @@ async function steckbriefDialog(durchgang) {
           el("p", { class: "hilfe", text: "Das Format (Original, 16:9, 9:16) folgt der Einstellung unter „Gestaltung“." }),
           el("div", { class: "fussleiste" },
             el("button", {
-              type: "button", class: "knopf haupt", text: "PNG teilen / speichern",
+              type: "button", class: "knopf haupt", text: "Bild herunterladen",
               onclick: async () => {
                 const c = el("canvas");
                 const f = await fotoLadenAktuell();
                 await steckbriefZeichnen(c, bildGroesse(GESTALTUNG.bildgroesse)[2], daten, f);
-                const bytes = await canvasZuPngBytes(c);
+                const bytes = await canvasZuJpgBytes(c);
                 c.width = c.height = 1;
-                const res = await window.growApi.pngSpeichern("steckbrief_" + dateiTeil(durchgang.name) + ".png", bytes);
-                if (!res.abgebrochen) meldung("Steckbrief bereitgestellt.");
+                const res = await window.growApi.bildSpeichern("steckbrief_" + dateiTeil(durchgang.name) + ".jpg", bytes);
+                if (!res.abgebrochen) meldung(ortText(res, "steckbrief.jpg"));
               }
             }),
             el("button", { type: "button", class: "knopf leise", text: "Schließen", onclick: () => hintergrund.remove() })
@@ -815,45 +821,7 @@ async function einstellungenSeite() {
         }
       })
     ),
-    el("div", { class: "glas feld" },
-      el("h2", { text: "Sicherung" }),
-      el("p", { class: "hilfe", text: pfad }),
-      el("div", { class: "reihe feld" },
-        el("button", {
-          type: "button", class: "knopf haupt", text: "Sicherung speichern",
-          onclick: async (ev) => {
-            ev.target.disabled = true;
-            try {
-              const res = await window.growApi.sicherungErstellen();
-              herunterladen(res.blob, "grow-sicherung_" + new Date().toISOString().slice(0, 10) + ".zip");
-              meldung("Sicherung erstellt (" + res.anzahl + " Dateien).");
-            } catch (err) {
-              meldung("Sicherung fehlgeschlagen: " + err.message, true);
-            } finally {
-              ev.target.disabled = false;
-            }
-          }
-        })
-      ),
-      el("div", { class: "reihe feld" },
-        (() => {
-          const inp = el("input", { type: "file", accept: ".zip,application/zip", hidden: true });
-          inp.addEventListener("change", async () => {
-            const f = inp.files && inp.files[0];
-            if (!f) return;
-            if (!confirm("Alle Einträge auf diesem Gerät werden durch die Sicherung ersetzt. Fortfahren?")) { inp.value = ""; return; }
-            try {
-              const n = await window.growApi.sicherungEinlesen(f);
-              meldung("Sicherung eingelesen (" + n + " Dateien). Seite wird neu geladen.");
-              setTimeout(() => location.reload(), 1200);
-            } catch (err) {
-              meldung("Einlesen fehlgeschlagen: " + err.message, true);
-            }
-          });
-          return el("span", {}, inp, el("button", { type: "button", class: "knopf", text: "Sicherung einlesen", onclick: () => inp.click() }));
-        })()
-      )
-    )
+    sicherungAbschnitt(pfad)
   );
 }
 

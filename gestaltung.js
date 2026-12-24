@@ -16,7 +16,7 @@ let gestaltungAnbindung = {
 };
 
 /* ---------- Gestaltung laden und anwenden ---------- */
-const OBERFLAECHE_STILE = [["auto", "Automatisch", "Richtet sich nach Home Assistant, sonst nach dem Browser."],
+const OBERFLAECHE_STILE = [["auto", "Automatisch", "Richtet sich nach deinem Gerät."],
   ["dunkel", "Dunkel", "Dunkler Hintergrund, Blau und Orange."], ["hell", "Hell", "Hellgrauer Hintergrund, dunkle Schrift."]];
 const SCHRIFTGROESSEN = [["normal", "Normal", ""], ["gross", "Groß", ""], ["sehrgross", "Sehr groß", ""]];
 

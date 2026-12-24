@@ -121,7 +121,7 @@ const EN = {
     "Own logo (PNG or JPG, at most 2 MB). It appears small on every picture (corner: see Design). Saved immediately.",
   "Ablage der fertigen Bilder": "Storage of the finished pictures",
   // Gestaltung
-  "Stil der Oberfläche": "Interface style", "Dunkel": "Dark", "Hell": "Light", "Richtet sich nach Home Assistant, sonst nach dem Browser.":
+  "Stil der Oberfläche": "Interface style", "Dunkel": "Dark", "Hell": "Light", "Richtet sich nach deinem Gerät.":
     "Follows Home Assistant, otherwise the browser.", "Dunkler Hintergrund, Blau und Orange.": "Dark background, blue and orange.",
   "Hellgrauer Hintergrund, dunkle Schrift.": "Light grey background, dark text.", "Schriftgröße": "Font size", "Normal": "Normal",
   "Groß": "Large", "Sehr groß": "Very large", "Gilt für die Bedienung. Die fertigen Bilder bleiben gleich.":

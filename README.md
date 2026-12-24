@@ -33,16 +33,19 @@ Alle Versionen liegen unter [**Releases**](../../releases). Dort gibt es zu jede
 - **Bildgröße:** 1280, 1920 oder 3840 px
 - **Collagen** aus 2 bis 8 Fotos
 - **Steckbrief** pro Durchgang
-- **Vorher/Nachher** und **Zeitraffer** (nur in der Home-Assistant-Version)
+- **Vorher/Nachher** und **Zeitraffer**, die ungefähre Filmgröße steht vorher da
+- **Alle Bilder als ZIP**
+- **Android:** Bild direkt in die Galerie speichern oder geheim, dann bleibt es nur in der App. Fotos, die ihr in der App knipst, tauchen nicht in der Galerie auf.
+- **Sicherung** speichern und einlesen (Android und Browser). Sichern müsst ihr selbst: Handy kaputt oder App gelöscht heißt sonst, alles weg.
 - **Temperatur und Luftfeuchte** aus Home Assistant, wenn ihr wollt (nur in der Home-Assistant-Version)
-- Deutsch und Englisch
+- Deutsch und Englisch (Englisch nur in der Home-Assistant-Version)
 
 ## Die Browser-Version
 
 1. Die [Adresse](https://gruenzeug-atelier.github.io/grow-tagebuch/) im Browser öffnen (iPhone: Safari).
 2. Auf **Teilen** tippen, dann **Zum Home-Bildschirm**.
 
-Danach liegt ein Symbol auf dem Handy und die App startet wie jede andere, auch ohne Netz. Fotos kommen aus Kamera oder Galerie, fertige Bilder gehen über "Teilen" oder als Download.
+Danach liegt ein Symbol auf dem Handy und die App startet wie jede andere, auch ohne Netz. Fotos kommen aus Kamera oder Galerie, fertige Bilder werden heruntergeladen.
 
 **Wichtig:** Die Daten bleiben nur auf dem Gerät, nichts liegt auf einem Server. Dafür gibt es im Programm **Sicherung speichern** und **Sicherung einlesen**. Bitte ab und zu eine Sicherung machen, denn iOS kann den Browser-Speicher löschen, wenn man die App lange nicht öffnet.
 

@@ -54,7 +54,6 @@
   const holen = (s, k) => anfrage(s, "readonly", (o) => o.get(k));
   const setzen = (s, k, v) => anfrage(s, "readwrite", (o) => o.put(v, k));
   const loeschen = (s, k) => anfrage(s, "readwrite", (o) => o.delete(k));
-  const leeren = (s) => anfrage(s, "readwrite", (o) => o.clear());
 
   function alleEintraege(store) {
     return dbOeffnen().then((d) => new Promise((ok, fehler) => {
@@ -176,20 +175,18 @@
     return true;
   }
 
-  async function pngSpeichern(dateiname, bytes) {
-    const name = String(dateiname || "grow.png").replace(/[^a-zA-Z0-9._-]/g, "_");
-    const datei = new File([bytes], name, { type: "image/png" });
-    if (navigator.canShare && navigator.canShare({ files: [datei] })) {
-      try {
-        await navigator.share({ files: [datei], title: name });
-        return { abgebrochen: false, pfad: name };
-      } catch (e) {
-        if (e && e.name === "AbortError") return { abgebrochen: true };
-        /* sonst: normaler Download */
-      }
-    }
+  async function bildSpeichern(dateiname, bytes) {
+    const name = String(dateiname || "grow.jpg").replace(/[^a-zA-Z0-9._-]/g, "_");
+    const datei = new File([bytes], name, { type: "image/jpeg" });
     herunterladen(datei, name);
     return { abgebrochen: false, pfad: name };
+  }
+
+  async function dateiSpeichern(dateiname, bytes, typ) {
+    const name = String(dateiname || "grow").replace(/[^a-zA-Z0-9._-]/g, "_");
+    const datei = new File([bytes], name, { type: typ || "application/octet-stream" });
+    herunterladen(datei, name);
+    return { abgebrochen: false };
   }
 
   function dateienWaehlen(optionen) {
@@ -230,9 +227,11 @@
   }
 
   /* ---------- Sicherung ---------- */
-  async function sicherungErstellen() {
+  async function sicherungErstellen(zeit) {
     const enc = new TextEncoder();
-    const dateien = [{ name: "tagebuch.json", daten: enc.encode(JSON.stringify(await holen("kv", "tagebuch"), null, 2)) }];
+    const stand = await holen("kv", "tagebuch");
+    if (zeit) stand.letzteSicherung = zeit;
+    const dateien = [{ name: "tagebuch.json", daten: enc.encode(JSON.stringify(stand, null, 2)) }];
     for (const [pfad, store] of [["fotos/", "fotos"], ["logos/", "logos"]]) {
       for (const [name, blob] of await alleEintraege(store)) {
         dateien.push({ name: pfad + name, daten: new Uint8Array(await blob.arrayBuffer()) });
@@ -241,51 +240,107 @@
     return { blob: zipErstellen(dateien), anzahl: dateien.length };
   }
 
+  const KEINE = "Das ist keine Sicherung aus diesem Programm.";
+  const KAPUTT = "Die Sicherung ist beschädigt. Es wurde nichts verändert.";
+
+  /* Liest die ganze ZIP und prüft sie: Aufbau vollständig, jede Datei ganz und mit richtiger Prüfsumme */
   function zipLesen(bytes) {
     const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const dec = new TextDecoder();
     const ergebnis = [];
     let pos = 0;
-    while (pos + 30 <= bytes.length && dv.getUint32(pos, true) === 0x04034b50) {
+    const kennung = (k) => pos + 4 <= bytes.length && dv.getUint32(pos, true) === k;
+    if (!kennung(0x04034b50)) throw new Error(KEINE);
+    while (kennung(0x04034b50)) {
+      if (pos + 30 > bytes.length) throw new Error(KAPUTT);
       const flags = dv.getUint16(pos + 6, true);
       const methode = dv.getUint16(pos + 8, true);
+      const crc = dv.getUint32(pos + 14, true);
       const groesse = dv.getUint32(pos + 18, true);
       const nLen = dv.getUint16(pos + 26, true);
       const eLen = dv.getUint16(pos + 28, true);
-      if (methode !== 0 || (flags & 8)) throw new Error("Das ist keine Sicherung aus diesem Programm.");
-      const name = dec.decode(bytes.subarray(pos + 30, pos + 30 + nLen));
+      if (methode !== 0 || (flags & 8)) throw new Error(KEINE);
       const start = pos + 30 + nLen + eLen;
-      ergebnis.push({ name, daten: bytes.subarray(start, start + groesse) });
+      if (start + groesse > bytes.length) throw new Error(KAPUTT);
+      const name = dec.decode(bytes.subarray(pos + 30, pos + 30 + nLen));
+      const daten = bytes.subarray(start, start + groesse);
+      if (crc32(daten) !== crc) throw new Error(KAPUTT);
+      ergebnis.push({ name, daten });
       pos = start + groesse;
     }
+    /* Danach müssen das vollständige Inhaltsverzeichnis und der Schlusseintrag kommen */
+    let verzeichnis = 0;
+    while (kennung(0x02014b50) && pos + 46 <= bytes.length) {
+      pos += 46 + dv.getUint16(pos + 28, true) + dv.getUint16(pos + 30, true) + dv.getUint16(pos + 32, true);
+      verzeichnis++;
+    }
+    if (!kennung(0x06054b50) || pos + 22 > bytes.length || verzeichnis !== ergebnis.length ||
+      dv.getUint16(pos + 10, true) !== ergebnis.length) throw new Error(KAPUTT);
     return ergebnis;
+  }
+
+  /* Dieselben Regeln wie in der Android-App */
+  function sicherungPruefen(eintraege) {
+    let text = null;
+    for (const x of eintraege) {
+      if (x.name === "tagebuch.json") text = x.daten;
+      else if (!/^(fotos|logos)\/(?!\.\.?$)[A-Za-z0-9._-]+$/.test(x.name)) throw new Error(KEINE);
+    }
+    if (!text) throw new Error("In der Datei fehlt tagebuch.json.");
+    let daten = null;
+    try { daten = JSON.parse(new TextDecoder().decode(text)); } catch (e) { throw new Error(KAPUTT); }
+    const liste = (x) => Array.isArray(x);
+    if (!daten || !liste(daten.eintraege) || !daten.eintraege.every((e) => e && liste(e.fotos)) ||
+      ("durchgaenge" in daten && !liste(daten.durchgaenge))) throw new Error(KAPUTT);
+    return daten;
+  }
+
+  /* Alles in EINEM Schritt ersetzen: entweder klappt alles, oder es bleibt, wie es war */
+  function alleErsetzen(daten, dateien) {
+    return dbOeffnen().then((d) => new Promise((ok, fehler) => {
+      const tx = d.transaction(["kv", "fotos", "logos"], "readwrite");
+      tx.oncomplete = () => ok();
+      tx.onabort = () => fehler(tx.error || new Error("Speichern abgebrochen."));
+      try {
+        tx.objectStore("fotos").clear();
+        tx.objectStore("logos").clear();
+        for (const f of dateien) tx.objectStore(f.store).put(f.blob, f.name);
+        tx.objectStore("kv").put(daten, "tagebuch");
+      } catch (e) {
+        try { tx.abort(); } catch (x) { /* schon abgebrochen */ }
+        fehler(e);
+      }
+    }));
   }
 
   async function sicherungEinlesen(datei) {
     const eintraege = zipLesen(new Uint8Array(await datei.arrayBuffer()));
-    const dbEintrag = eintraege.find((x) => x.name === "tagebuch.json");
-    if (!dbEintrag) throw new Error("In der Datei fehlt tagebuch.json.");
-    const daten = JSON.parse(new TextDecoder().decode(dbEintrag.daten));
-    if (!daten || !Array.isArray(daten.eintraege)) throw new Error("tagebuch.json ist nicht lesbar.");
-    await leeren("fotos"); await leeren("logos");
+    const daten = sicherungPruefen(eintraege);
+    const dateien = [];
     for (const x of eintraege) {
       const m = /^(fotos|logos)\/([^/]+)$/.exec(x.name);
       if (!m) continue;
       const ext = dateiEndung(m[2], ".jpg");
       const typ = ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : "image/jpeg";
-      await setzen(m[1], m[2], new Blob([x.daten], { type: typ }));
+      dateien.push({ store: m[1], name: m[2], blob: new Blob([x.daten], { type: typ }) });
     }
-    await setzen("kv", "tagebuch", daten);
+    await alleErsetzen(daten, dateien);
     return eintraege.length;
   }
 
   window.growApi = {
     datenLaden, datenSpeichern, datenOrdner,
-    fotoSpeichern, fotoLoeschen, logoSpeichern, logoLoeschen, pngSpeichern,
+    fotoSpeichern, fotoLoeschen, logoSpeichern, logoLoeschen, bildSpeichern, dateiSpeichern,
+    ortText: () => t("Heruntergeladen. Liegt im Download-Ordner."),
     fotoUrl: (d) => urls.get("f:" + d) || "",
     logoUrl: (d) => urls.get("l:" + d) || "",
     fotoAusKamera, fotosAusGalerie,
-    sicherungErstellen, sicherungEinlesen
+    sicherungErstellen, sicherungEinlesen,
+    sicherungSpeichern: async (zeit) => {
+      const res = await sicherungErstellen(zeit);
+      herunterladen(res.blob, "grow-sicherung_" + zeit.slice(0, 10) + ".zip");
+      return { abgebrochen: false, anzahl: res.anzahl };
+    }
   };
 
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
