@@ -36,6 +36,7 @@ Alle Versionen liegen unter [**Releases**](../../releases). Dort gibt es zu jede
 - **Vorher/Nachher** und **Zeitraffer**, die ungefähre Filmgröße steht vorher da
 - **Alle Bilder als ZIP**
 - **Android:** Bild direkt in die Galerie speichern oder geheim, dann bleibt es nur in der App. Fotos, die ihr in der App knipst, tauchen nicht in der Galerie auf.
+- **Android, Knopf „Von der Canon“:** zeigt gleich die neuesten Bilder aus Canon Camera Connect. Ohne Canon-Ordner auf dem Handy gibt es den Knopf nicht.
 - **Sicherung** speichern und einlesen (Android und Browser). Sichern müsst ihr selbst: Handy kaputt oder App gelöscht heißt sonst, alles weg.
 - **Temperatur und Luftfeuchte** aus Home Assistant, wenn ihr wollt (nur in der Home-Assistant-Version)
 - Deutsch und Englisch (Englisch nur in der Home-Assistant-Version)
